@@ -2,9 +2,12 @@ package tn.esprit_twin.commande.services;
 
 import tn.esprit_twin.commande.entities.Commande;
 import tn.esprit_twin.commande.repositories.CommandeRepository;
+import tn.esprit_twin.commande.dto.CommandeDTO;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,6 +16,9 @@ public class CommandeService implements ICommandeService {
 
     @Autowired
     private CommandeRepository repository;
+
+    @Autowired
+    private CommandeProducer commandeProducer;
 
     // Liste toutes les commandes
     @Override
@@ -26,23 +32,45 @@ public class CommandeService implements ICommandeService {
         return repository.findById(id);
     }
 
-    // Crée une nouvelle commande
+    // Crée une nouvelle commande + envoi message RabbitMQ
     @Override
     public Commande createCommande(Commande commande) {
-        return repository.save(commande);
+
+        // Initialisation automatique
+        commande.setStatut("En cours");
+        commande.setDateCommande(new Date());
+
+        // 1️⃣ Sauvegarde MongoDB
+        Commande savedCommande = repository.save(commande);
+
+        // 2️⃣ Création du DTO pour RabbitMQ
+        CommandeDTO commandeDTO = new CommandeDTO(
+                savedCommande.getId(),
+                savedCommande.getClientId(),
+                savedCommande.getTotal(),
+                savedCommande.getAdresseLivraison()
+        );
+
+        // 3️⃣ Envoi vers RabbitMQ
+        commandeProducer.sendCommande(commandeDTO);
+
+        return savedCommande;
     }
 
     // Met à jour une commande existante
     @Override
     public Commande updateCommande(String id, Commande commandeDetails) {
         return repository.findById(id).map(commande -> {
+
             commande.setClientId(commandeDetails.getClientId());
             commande.setTotal(commandeDetails.getTotal());
             commande.setStatut(commandeDetails.getStatut());
             commande.setDateCommande(commandeDetails.getDateCommande());
             commande.setAdresseLivraison(commandeDetails.getAdresseLivraison());
             commande.setModePaiement(commandeDetails.getModePaiement());
+
             return repository.save(commande);
+
         }).orElseThrow(() -> new RuntimeException("Commande non trouvée avec id " + id));
     }
 
