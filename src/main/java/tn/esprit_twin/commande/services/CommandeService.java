@@ -1,9 +1,10 @@
 package tn.esprit_twin.commande.services;
 
+import tn.esprit_twin.commande.dto.ProduitDTO;
 import tn.esprit_twin.commande.entities.Commande;
 import tn.esprit_twin.commande.repositories.CommandeRepository;
 import tn.esprit_twin.commande.dto.CommandeDTO;
-
+import tn.esprit_twin.commande.Client.ProduitClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,9 @@ public class CommandeService implements ICommandeService {
 
     @Autowired
     private CommandeProducer commandeProducer;
+
+    @Autowired
+    private ProduitClient produitClient; // ← injection du client Feign
 
     // Liste toutes les commandes
     @Override
@@ -56,6 +60,24 @@ public class CommandeService implements ICommandeService {
 
         return savedCommande;
     }
+
+    //pour la relation synchrone avec product
+    // ← nouvelle méthode : récupérer tous les produits
+    public List<ProduitDTO> getAllProduits() {
+        return produitClient.getAllProducts();
+    }
+
+    // ← nouvelle méthode : récupérer un produit par id
+    public ProduitDTO getProduitById(Long id) {
+        return produitClient.getProductById(id);
+    }
+
+    // ← nouvelle méthode : vérifier existence produit
+    public Boolean produitExiste(Long id) {
+        return produitClient.checkProductExists(id);
+    }
+
+
 
     // Met à jour une commande existante
     @Override

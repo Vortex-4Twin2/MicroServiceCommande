@@ -26,4 +26,5 @@ public class Commande {
     private Date dateCommande;            // Date de création
     private String adresseLivraison;      // Adresse de livraison
     private String modePaiement;          // Mode de paiement
+    private String telephone; // numéro du client ex: +21612345678
 }

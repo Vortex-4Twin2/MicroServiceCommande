@@ -2,6 +2,7 @@ package tn.esprit_twin.commande.controllers;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
+import tn.esprit_twin.commande.dto.ProduitDTO;
 import tn.esprit_twin.commande.entities.Commande;
 import tn.esprit_twin.commande.services.CommandeService;
 import tn.esprit_twin.commande.dto.CommandeDTO;
@@ -94,5 +95,27 @@ public class CommandeController {
             return ResponseEntity.ok("Message envoyé vers RabbitMQ avec succès ✅");
 
         }).orElse(ResponseEntity.notFound().build());
+    }
+
+
+
+    // ← ajouter en bas du controller
+// =========================
+// RELATION SYNCHRONE PRODUIT
+// =========================
+
+    @GetMapping("/produits")
+    public List<ProduitDTO> getAllProduits() {
+        return service.getAllProduits();
+    }
+
+    @GetMapping("/produits/{id}")
+    public ProduitDTO getProduitById(@PathVariable Long id) {
+        return service.getProduitById(id);
+    }
+
+    @GetMapping("/produits/{id}/existe")
+    public Boolean produitExiste(@PathVariable Long id) {
+        return service.produitExiste(id);
     }
 }
