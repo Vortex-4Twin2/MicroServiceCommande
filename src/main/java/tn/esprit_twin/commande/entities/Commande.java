@@ -16,14 +16,12 @@ import java.util.Date;
 @ToString
 @Document(collection = "commandes")
 public class Commande {
-
     @Id
     private String id;
-
-    private String clientId;              // Identifiant du client
-    private double total;                 // Montant total
-    private String statut;                // "En cours", "Livrée", "Annulée"
-    private Date dateCommande;            // Date de création
-    private String adresseLivraison;      // Adresse de livraison
-    private String modePaiement;          // Mode de paiement
+    private String clientId;
+    private double total;
+    private String statut;
+    private Date dateCommande;
+    private String adresseLivraison;
+    private String modePaiement;
 }
