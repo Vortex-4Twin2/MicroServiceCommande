@@ -2,6 +2,9 @@ package tn.esprit_twin.commande.controllers;
 
 import tn.esprit_twin.commande.entities.Commande;
 import tn.esprit_twin.commande.services.CommandeService;
+import tn.esprit_twin.commande.services.ChatService;
+import tn.esprit_twin.commande.dto.ChatRequest;
+import tn.esprit_twin.commande.dto.ChatResponse;
 import tn.esprit_twin.commande.dto.CommandeDTO;
 import tn.esprit_twin.commande.services.CommandeProducer;
 
@@ -20,6 +23,11 @@ public class CommandeController {
 
     @Autowired
     private CommandeProducer commandeProducer;
+
+    @Autowired
+    private ChatService chatService; // ← nouveau
+
+    // ─── Endpoints existants ──────────────────────────────────────────────────
 
     @GetMapping
     public List<Commande> getAllCommandes() {
@@ -83,5 +91,17 @@ public class CommandeController {
             commandeProducer.sendCommande(dto);
             return ResponseEntity.ok("Message envoyé vers RabbitMQ ✅");
         }).orElse(ResponseEntity.notFound().build());
+    }
+
+    // ─── Endpoint Chatbot ─────────────────────────────────────────────────────
+
+    /**
+     * POST /api/commandes/chat
+     * Body : { "message": "stats", "clientId": "optionnel" }
+     */
+    @PostMapping("/chat")
+    public ResponseEntity<ChatResponse> chat(@RequestBody ChatRequest request) {
+        ChatResponse response = chatService.handleMessage(request);
+        return ResponseEntity.ok(response);
     }
 }
