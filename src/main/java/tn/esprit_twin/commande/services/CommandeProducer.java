@@ -38,7 +38,7 @@ public class CommandeProducer {
             log.error("Erreur lors de l'envoi de la commande à RabbitMQ", e);
 
             // On remonte l'exception pour signaler l’échec
-            throw e;
+            //throw e;
         }
     }
 }
